@@ -1,15 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import Shell from "@/components/Shell";
-import { StatusPill } from "@/components/StatusDot";
 import AddServerModal from "@/components/AddServerModal";
+import ServerRow from "@/components/ServerRow";
 import { ServerCardSkeleton } from "@/components/Skeleton";
+import { IconServer } from "@/components/Icons";
 import { useRequireAuth } from "@/lib/auth";
 import { api, ApiError } from "@/lib/api";
-import { timeAgo } from "@/lib/time";
-import type { Server, CreateServerResponse } from "@/lib/types";
+import type { Server, ServerStatus, CreateServerResponse } from "@/lib/types";
 
 const SETUP_PREFIX = "sentinel_setup_";
 
@@ -60,13 +59,24 @@ export default function ServersPage() {
 
   if (!user) return null;
 
+  const counts =
+    servers?.reduce(
+      (a, s) => {
+        a[s.status] += 1;
+        return a;
+      },
+      { healthy: 0, incident: 0, no_contact: 0 } as Record<ServerStatus, number>
+    ) ?? null;
+
   return (
     <Shell
       title="Servers"
       subtitle="Machines running the Sentinel agent"
       actions={<button className="btn" onClick={() => setModal(true)}>+ Add server</button>}
     >
-      {error && <div className="mt-2.5 text-[12.5px] text-danger">{error}</div>}
+      {error && (
+        <div className="notice-danger mb-4 text-[12.5px]">{error}</div>
+      )}
 
       {servers === null && !error && (
         <div aria-busy="true" aria-label="Loading servers">
@@ -76,10 +86,35 @@ export default function ServersPage() {
         </div>
       )}
 
+      {counts && servers && servers.length > 0 && (
+        <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px] text-muted">
+          <span>
+            <b className="text-ink">{servers.length}</b> server
+            {servers.length === 1 ? "" : "s"}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="dot bg-ok" /> {counts.healthy} healthy
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="dot bg-danger" /> {counts.incident} incident
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="dot bg-grey" /> {counts.no_contact} awaiting agent
+          </span>
+        </div>
+      )}
+
       {servers && servers.length === 0 && (
-        <div className="rounded-lg border border-dashed border-border-strong p-[34px] text-center text-muted">
-          <p className="mt-0">No servers yet.</p>
-          <button className="btn" onClick={() => setModal(true)}>
+        <div className="border border-dashed border-border-strong p-10 text-center">
+          <div className="mx-auto mb-4 grid h-12 w-12 place-items-center border border-border bg-panel2 text-muted">
+            <IconServer className="h-6 w-6" />
+          </div>
+          <h3 className="text-[15px] font-semibold text-ink">No servers yet</h3>
+          <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-muted">
+            Add your first server to drop in the agent and start catching crashes
+            — one YAML, no code changes.
+          </p>
+          <button className="btn mt-5" onClick={() => setModal(true)}>
             + Add your first server
           </button>
         </div>
@@ -88,45 +123,20 @@ export default function ServersPage() {
       {servers?.map((s) => {
         const savedSetup = s.status === "no_contact" ? loadSetup(s.server_id) : null;
         return (
-          <div key={s.id} className="card link-card relative mb-3.5">
-            <Link href={`/servers/${s.server_id}`} className="block text-inherit no-underline">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <div className="text-[15px] font-semibold">{s.name}</div>
-                  <div className="mt-0.5 font-mono text-[12.5px] text-muted">
-                    {s.server_id}
-                  </div>
-                </div>
-                <div className="flex items-center gap-4">
-                  <span className="text-[12.5px] text-muted">
-                    heartbeat {timeAgo(s.last_heartbeat_at)}
-                  </span>
-                  <StatusPill status={s.status} />
-                </div>
-              </div>
-            </Link>
-            {s.status === "no_contact" && (
-              <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
-                <span className="text-[12.5px] text-muted">Waiting for first heartbeat…</span>
-                <button
-                  className="btn-secondary btn-tiny"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setModal(
-                      savedSetup ?? {
-                        server: s,
-                        api_key: "",
-                        sentinel_yaml: "",
-                        install: "",
-                      }
-                    );
-                  }}
-                >
-                  Setup guide
-                </button>
-              </div>
-            )}
-          </div>
+          <ServerRow
+            key={s.id}
+            server={s}
+            onSetup={() =>
+              setModal(
+                savedSetup ?? {
+                  server: s,
+                  api_key: "",
+                  sentinel_yaml: "",
+                  install: "",
+                }
+              )
+            }
+          />
         );
       })}
 

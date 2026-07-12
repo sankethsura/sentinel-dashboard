@@ -88,6 +88,52 @@ export const IconSettings = (p: SVGProps<SVGSVGElement>) => (
   </Base>
 );
 
+export const IconMenu = (p: SVGProps<SVGSVGElement>) => (
+  <Base {...p}>
+    <path d="M4 6h16M4 12h16M4 18h16" />
+  </Base>
+);
+
+export const IconCheck = (p: SVGProps<SVGSVGElement>) => (
+  <Base {...p}>
+    <path d="M20 6 9 17l-5-5" />
+  </Base>
+);
+
+export const IconX = (p: SVGProps<SVGSVGElement>) => (
+  <Base {...p}>
+    <path d="M18 6 6 18M6 6l12 12" />
+  </Base>
+);
+
+export const IconChevron = (p: SVGProps<SVGSVGElement>) => (
+  <Base {...p}>
+    <path d="m6 9 6 6 6-6" />
+  </Base>
+);
+
+export const IconKey = (p: SVGProps<SVGSVGElement>) => (
+  <Base {...p}>
+    <circle cx="7.5" cy="15.5" r="5.5" />
+    <path d="m21 2-9.6 9.6" />
+    <path d="m15.5 7.5 3 3L22 7l-3-3" />
+  </Base>
+);
+
+export const IconTerminal = (p: SVGProps<SVGSVGElement>) => (
+  <Base {...p}>
+    <path d="m4 17 6-6-6-6" />
+    <path d="M12 19h8" />
+  </Base>
+);
+
+export const IconLock = (p: SVGProps<SVGSVGElement>) => (
+  <Base {...p}>
+    <rect x="3" y="11" width="18" height="11" rx="2" />
+    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+  </Base>
+);
+
 export const IconShield = (p: SVGProps<SVGSVGElement>) => (
   <Base {...p}>
     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />

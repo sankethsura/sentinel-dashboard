@@ -13,6 +13,12 @@ import {
   IconZap,
   IconServer,
   IconDashboard,
+  IconCheck,
+  IconX,
+  IconChevron,
+  IconKey,
+  IconTerminal,
+  IconLock,
 } from "@/components/Icons";
 
 // ── Small building blocks ────────────────────────────────────────────────────
@@ -90,6 +96,21 @@ function Step({
         <p className="text-[13px] leading-relaxed text-muted">{body}</p>
       </div>
     </div>
+  );
+}
+
+// A native <details> FAQ row — accessible, no JS, chevron rotates when open.
+function FaqItem({ q, children }: { q: string; children: ReactNode }) {
+  return (
+    <details className="group border-b border-border last:border-b-0">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[15px] font-medium text-ink transition-colors hover:text-ink [&::-webkit-details-marker]:hidden">
+        {q}
+        <IconChevron className="h-4 w-4 flex-none text-faint transition-transform duration-200 group-open:-rotate-180" />
+      </summary>
+      <div className="max-w-[60ch] pb-5 text-[13.5px] leading-relaxed text-muted">
+        {children}
+      </div>
+    </details>
   );
 }
 
@@ -180,11 +201,11 @@ export default function LandingPage() {
               <span>INCIDENT · api-prod</span>
               <span className="text-[#15803d]">[ LIVE ]</span>
             </div>
-            <div className="theme-dark relative border border-border-strong bg-panel p-4 shadow-[0_8px_14px_-6px_rgba(0,0,0,0.6)]">
-              <span aria-hidden className="pointer-events-none absolute -left-px -top-px h-2.5 w-2.5 border-l-2 border-t-2 border-accent" />
-              <span aria-hidden className="pointer-events-none absolute -right-px -top-px h-2.5 w-2.5 border-r-2 border-t-2 border-accent" />
-              <span aria-hidden className="pointer-events-none absolute -bottom-px -left-px h-2.5 w-2.5 border-b-2 border-l-2 border-accent" />
-              <span aria-hidden className="pointer-events-none absolute -bottom-px -right-px h-2.5 w-2.5 border-b-2 border-r-2 border-accent" />
+            <div className="relative border border-border-strong bg-panel p-4 shadow-[0_16px_36px_-18px_rgba(9,9,11,0.22)]">
+              <span aria-hidden className="pointer-events-none absolute -left-px -top-px h-2.5 w-2.5 border-l-2 border-t-2 border-ink/40" />
+              <span aria-hidden className="pointer-events-none absolute -right-px -top-px h-2.5 w-2.5 border-r-2 border-t-2 border-ink/40" />
+              <span aria-hidden className="pointer-events-none absolute -bottom-px -left-px h-2.5 w-2.5 border-b-2 border-l-2 border-ink/40" />
+              <span aria-hidden className="pointer-events-none absolute -bottom-px -right-px h-2.5 w-2.5 border-b-2 border-r-2 border-ink/40" />
               <div className="mb-3 flex items-center gap-2.5 border-b border-border pb-3">
                 <Logo size={26} />
                 <div>
@@ -193,7 +214,9 @@ export default function LandingPage() {
                 </div>
               </div>
               <div className="space-y-2 text-[13px]">
-                <div className="font-semibold text-danger">🔴 api-prod crashed</div>
+                <div className="flex items-center gap-2 font-semibold text-[#b42318]">
+                  <span className="dot bg-danger" /> api-prod crashed
+                </div>
                 <div className="font-mono text-[12px] text-muted">kind: process_gone</div>
                 <div>
                   <span className="text-faint">Root cause: </span>
@@ -297,14 +320,14 @@ export default function LandingPage() {
 
             {/* Code / config preview */}
             <div className="lg:pt-4">
-              <div className="theme-dark overflow-hidden border border-border-strong bg-[#0a0a0c]">
-                <div className="flex items-center gap-1.5 border-b border-border px-4 py-3">
+              <div className="overflow-hidden border border-border-strong bg-panel">
+                <div className="flex items-center gap-1.5 border-b border-border bg-panel2 px-4 py-3">
                   <span className="h-3 w-3 rounded-full bg-danger/70" />
                   <span className="h-3 w-3 rounded-full bg-warn/70" />
                   <span className="h-3 w-3 rounded-full bg-ok/70" />
                   <span className="ml-2 font-mono text-[11.5px] text-faint">sentinel.yaml</span>
                 </div>
-                <pre className="overflow-x-auto px-4 py-4 font-mono text-[12.5px] leading-relaxed text-[#c9c9d0]">
+                <pre className="overflow-x-auto px-4 py-4 font-mono text-[12.5px] leading-relaxed text-[#334155]">
 {`server_name: api-prod
 monitor_grpc: monitor.example.com:50051
 api_key: ••••••••••••••••
@@ -320,13 +343,70 @@ actions:
   restart: "pm2 restart api"`}
                 </pre>
               </div>
-              <div className="theme-dark mt-4 border border-border-strong bg-panel p-4">
+              <div className="mt-4 border border-border-strong bg-panel p-4">
                 <div className="mb-2 font-mono text-[11.5px] text-faint">install</div>
-                <code className="font-mono text-[12.5px] text-accent">
+                <code className="font-mono text-[12.5px] text-[#15803d]">
                   npm i -g sentinel-agent && sentinel start
                 </code>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Comparison: not another red dot */}
+      <section className="mx-auto max-w-6xl px-6 py-20">
+        <div className="reveal mx-auto mb-12 max-w-2xl text-center">
+          <h2 className="display text-[28px] text-ink md:text-[34px]">
+            Not another <span className="mark">red dot.</span>
+          </h2>
+          <p className="mt-4 text-[15px] leading-relaxed text-muted">
+            Traditional monitors tell you something broke. Sentinel tells you
+            what, where, and how to fix it — then lets you act.
+          </p>
+        </div>
+        <div className="reveal grid gap-4 md:grid-cols-2">
+          <div className="border border-border bg-panel p-6 sm:p-7">
+            <div className="mb-5 flex items-center gap-2.5">
+              <span className="grid h-8 w-8 place-items-center border border-border bg-panel2 text-faint">
+                <IconActivity className="h-4 w-4" />
+              </span>
+              <span className="text-[15px] font-semibold text-muted">A traditional monitor</span>
+            </div>
+            <ul className="space-y-3.5 text-[13.5px] leading-relaxed">
+              {[
+                "Pings you: “api-prod is down.”",
+                "You SSH in and tail logs at 3 a.m.",
+                "Dig through the stack trace yourself.",
+                "Restart it manually, then keep watch.",
+                "Close the incident out by hand.",
+              ].map((t) => (
+                <li key={t} className="flex items-start gap-2.5 text-muted">
+                  <IconX className="mt-0.5 h-4 w-4 flex-none text-faint" />
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="relative border border-ink bg-panel p-6 shadow-[0_18px_40px_-22px_rgba(9,9,11,0.35)] sm:p-7">
+            <div className="mb-5 flex items-center gap-2.5">
+              <Logo size={30} />
+              <span className="text-[15px] font-semibold text-ink">SentinelDebugger</span>
+            </div>
+            <ul className="space-y-3.5 text-[13.5px] leading-relaxed">
+              {[
+                "Texts you the exact error, file, and line.",
+                "The root cause is already written for you.",
+                "A concrete suggested fix, every single time.",
+                "Restart from your phone in one tap.",
+                "Auto-resolves the moment it recovers.",
+              ].map((t) => (
+                <li key={t} className="flex items-start gap-2.5 text-ink">
+                  <IconCheck className="mt-0.5 h-4 w-4 flex-none text-[#15803d]" />
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
@@ -386,6 +466,45 @@ actions:
         </div>
       </section>
 
+      {/* Life of an incident — timeline */}
+      <section className="mx-auto max-w-3xl px-6 py-20">
+        <div className="reveal mb-12 text-center">
+          <div className="mono-label mb-3 flex items-center justify-center gap-2">
+            <span className="dot live-dot bg-ok" /> LIFE OF AN INCIDENT
+          </div>
+          <h2 className="display text-[28px] text-ink md:text-[34px]">
+            One incident, <span className="mark">start to finish.</span>
+          </h2>
+          <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-muted">
+            From the first failed health check to a resolved incident — the whole
+            loop runs in about twelve seconds, hands-off.
+          </p>
+        </div>
+        <ol className="reveal relative mx-auto max-w-xl border-l border-border pl-8">
+          {[
+            { t: "00:00", title: "Health check fails — twice", body: "Two consecutive misses confirm a real crash, not a blip. A single slow response never pages you." },
+            { t: "00:03", title: "Evidence bundled", body: "The agent grabs the stack trace, the relevant log slice, and the exit code, and ships it to the monitor over gRPC." },
+            { t: "00:07", title: "AI pinpoints the cause", body: "A LangGraph agent reads the evidence and names the exact file and line — with a concrete suggested fix." },
+            { t: "00:09", title: "Telegram alert lands", body: "The diagnosis hits your phone: what broke, why, and the fix. No laptop required." },
+            { t: "00:11", title: "You tap Restart", body: "Run your own whitelisted command straight from the alert or the dashboard." },
+            { t: "00:12", title: "Recovered — auto-resolved", body: "Sentinel sees the app come back, flips it green, and closes the incident for you.", done: true },
+          ].map((s, i, arr) => (
+            <li key={s.t} className={i === arr.length - 1 ? "relative" : "relative pb-9"}>
+              <span
+                className={`absolute -left-[41px] top-0.5 grid h-[26px] w-[26px] place-items-center rounded-full ring-4 ring-bg ${
+                  s.done ? "bg-[#15803d] text-white" : "bg-accent text-accent-ink"
+                }`}
+              >
+                {s.done ? <IconCheck className="h-3.5 w-3.5" /> : <span className="font-mono text-[10px] font-semibold">{i + 1}</span>}
+              </span>
+              <div className="font-mono text-[11.5px] tracking-wide text-faint">{s.t}</div>
+              <div className="mt-0.5 text-[15px] font-semibold text-ink">{s.title}</div>
+              <div className="mt-1 text-[13.5px] leading-relaxed text-muted">{s.body}</div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       {/* Stack / architecture */}
       <section id="stack" className="border-y border-border bg-sidebar/40">
         <div className="mx-auto max-w-6xl px-6 py-20 text-center">
@@ -421,6 +540,75 @@ actions:
               <div className="mt-3.5 font-semibold text-ink">Dashboard</div>
               <div className="mt-1 text-[12.5px] leading-relaxed text-muted">Servers, incidents, restart, force checks, linking</div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Security & control */}
+      <section className="mx-auto max-w-6xl px-6 py-20">
+        <div className="reveal mx-auto mb-12 max-w-2xl text-center">
+          <h2 className="display text-[28px] text-ink md:text-[34px]">
+            Your keys. Your bot. <span className="mark">Your commands.</span>
+          </h2>
+          <p className="mt-4 text-[15px] leading-relaxed text-muted">
+            Sentinel watches your servers without ever holding the keys to them.
+          </p>
+        </div>
+        <div className="reveal grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { Icon: IconKey, title: "Keys shown once", body: "Your API key appears a single time at creation and is only ever stored as a SHA-256 hash." },
+            { Icon: IconSend, title: "Bring your own bot", body: "Alerts go through your own Telegram bot — never a shared channel or third party." },
+            { Icon: IconTerminal, title: "Whitelisted commands", body: "The agent runs exactly the restart command you define. Nothing else, ever." },
+            { Icon: IconLock, title: "No code access", body: "It only reads the /health endpoint and the logs you point it at. Your source stays untouched." },
+          ].map((s) => (
+            <div key={s.title} className="border border-border bg-panel p-6">
+              <div className="grid h-10 w-10 place-items-center border border-border bg-panel2 text-ink">
+                <s.Icon className="h-[19px] w-[19px]" />
+              </div>
+              <h3 className="mt-4 text-[14.5px] font-semibold text-ink">{s.title}</h3>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-muted">{s.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="border-y border-border bg-sidebar/40">
+        <div className="mx-auto max-w-3xl px-6 py-20">
+          <h2 className="reveal display text-center text-[28px] text-ink md:text-[34px]">
+            Questions, <span className="mark">answered.</span>
+          </h2>
+          <div className="reveal mt-10">
+            <FaqItem q="Is my data safe?">
+              Every user brings their own Telegram bot, so alerts never pass
+              through a shared service. API keys are stored only as hashes, and the
+              agent only ever reads the health endpoint and the log files you
+              explicitly point it at.
+            </FaqItem>
+            <FaqItem q="Which stacks does it work with?">
+              Anything that exposes an HTTP health check and writes log files.
+              Restarts run through your own command — pm2, systemd, docker, or a
+              plain script — so it fits Node, Python, Go, Rust, and more.
+            </FaqItem>
+            <FaqItem q="What can it actually run on my server?">
+              Only the single whitelisted command you configure (for example,{" "}
+              <code className="bg-panel2 px-1.5 py-0.5 font-mono text-[12px] text-ink">
+                pm2 restart api
+              </code>
+              ). Sentinel has no shell access beyond that.
+            </FaqItem>
+            <FaqItem q="How fast is it?">
+              Two-strike detection avoids false alarms, and a typical crash goes
+              from detected to diagnosed-and-alerted in about twelve seconds.
+            </FaqItem>
+            <FaqItem q="Does it change my code?">
+              No. You add one small sentinel.yaml pointing at your health check and
+              logs — zero changes to your application.
+            </FaqItem>
+            <FaqItem q="What does it cost?">
+              Start monitoring for free. Point the agent at a server and you&apos;re
+              live in a couple of minutes.
+            </FaqItem>
           </div>
         </div>
       </section>

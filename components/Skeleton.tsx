@@ -3,13 +3,14 @@ export function Skeleton({ className = "" }: { className?: string }) {
   return <div className={`skeleton ${className}`} aria-hidden />;
 }
 
-// A server row placeholder shaped like the real card (name + id, status pill).
+// A server row placeholder shaped like the real card (icon, name + id, pill).
 export function ServerCardSkeleton() {
   return (
-    <div className="card mb-3.5">
-      <div className="flex items-center justify-between gap-3">
-        <div className="space-y-2">
-          <Skeleton className="h-[15px] w-36" />
+    <div className="card mb-3">
+      <div className="flex items-center gap-4">
+        <Skeleton className="h-10 w-10 flex-none" />
+        <div className="flex-1 space-y-2">
+          <Skeleton className="h-[15px] w-40" />
           <Skeleton className="h-3 w-56" />
         </div>
         <Skeleton className="h-6 w-24 rounded-full" />
