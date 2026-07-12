@@ -1,0 +1,421 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Theme tokens (RGB triplets, consumed by tailwind.config `rgb(var(--x))`) ──
+   Dark is the default (whole app). `.theme-light` flips a subtree to light —
+   currently only the marketing landing; the dashboard stays dark. `.theme-dark`
+   re-asserts dark for inset panels (code/mock) nested inside a light section. */
+:root,
+.theme-dark {
+  --bg: 12 12 14;
+  --sidebar: 14 14 17;
+  --panel: 17 17 20;
+  --panel2: 23 23 27;
+  --panel3: 30 30 35;
+  --border: 38 38 44;
+  --border-strong: 58 58 66;
+  --ink: 242 242 243;
+  --muted: 141 141 151;
+  --faint: 90 90 99;
+}
+
+.theme-light {
+  --bg: 255 255 255;
+  --sidebar: 244 244 245;
+  --panel: 255 255 255;
+  --panel2: 244 244 245;
+  --panel3: 233 233 235;
+  --border: 228 228 231;
+  --border-strong: 209 209 214;
+  --ink: 9 9 11;
+  --muted: 82 82 91;
+  --faint: 113 113 122;
+}
+
+@layer base {
+  html,
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+  }
+  /* Smooth in-page nav, and keep anchor targets clear of the floating nav. */
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 92px;
+  }
+  body {
+    font-size: 14px;
+  }
+  ::selection {
+    background: rgba(219, 245, 48, 0.22);
+    color: #14160a;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-border-strong;
+    border-radius: 8px;
+    border: 2px solid #0c0c0e;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #4a4a53;
+  }
+  h1 {
+    @apply text-[22px] font-semibold tracking-tight;
+  }
+  h2 {
+    @apply text-[15px] font-semibold tracking-tight;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  /* Inline text links carry a hint of the accent and animate on hover. */
+  a {
+    transition: color 0.15s ease;
+  }
+
+  /* One keyboard focus treatment for everything: a bright accent ring that
+     never removes the affordance. Mouse users don't see it (:focus-visible). */
+  :focus-visible {
+    outline: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Buttons — primary carries a subtle inset + accent glow on hover */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded bg-accent px-[15px] py-2
+           text-[13.5px] font-semibold text-accent-ink shadow-inset transition-all duration-150
+           hover:bg-accent-hover hover:shadow-glow
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60
+           focus-visible:ring-offset-2 focus-visible:ring-offset-bg
+           disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none;
+  }
+  .btn-secondary {
+    @apply btn bg-panel2 text-ink shadow-none border border-border-strong
+           hover:bg-panel3 hover:shadow-none;
+  }
+  .btn-ghost {
+    @apply btn bg-transparent text-muted shadow-none border border-border
+           hover:bg-panel2 hover:text-ink hover:shadow-none;
+  }
+  .btn-danger {
+    @apply btn bg-transparent text-danger shadow-none border border-danger/40
+           hover:bg-danger/10 hover:shadow-none;
+  }
+  .btn-danger-solid {
+    @apply btn bg-danger text-white shadow-none hover:bg-danger/85 hover:shadow-none;
+  }
+  .btn-tiny {
+    @apply px-[11px] py-1 text-xs;
+  }
+  /* Light landing: primary CTA is near-black (≥7:1 on white); lime is reserved
+     for highlighter marks + accents. Only `.btn` (primary) is affected — the
+     secondary/ghost variants don't carry the `btn` class in the DOM. */
+  .theme-light .btn {
+    @apply rounded-none bg-ink font-medium text-bg shadow-none hover:bg-ink/90 hover:shadow-none;
+  }
+  /* Match the landing's sharp, industrial surfaces across the app. */
+  .theme-light .card,
+  .theme-light .input {
+    @apply rounded-none;
+  }
+  /* Accessible status foregrounds on white (the bright dark-mode greens/lime
+     fail contrast on light). */
+  .theme-light .link {
+    @apply text-[#4d7c0f] hover:text-[#3f6212];
+  }
+  .theme-light .notice-ok {
+    @apply border-[#15803d]/25 bg-[#15803d]/[0.07] text-[#15803d];
+  }
+  .theme-light .notice-danger {
+    @apply border-[#b42318]/25 bg-[#b42318]/[0.06] text-[#b42318];
+  }
+  .theme-light .notice-warn {
+    @apply border-[#b45309]/25 bg-[#b45309]/[0.09] text-[#b45309];
+  }
+
+  /* Surfaces */
+  .card {
+    @apply rounded-lg border border-border bg-panel p-5;
+  }
+  .link-card {
+    @apply cursor-pointer transition-all duration-150
+           hover:border-border-strong hover:bg-panel2 hover:shadow-[0_2px_20px_rgba(0,0,0,0.35)]
+           focus-within:border-border-strong focus-within:bg-panel2;
+  }
+
+  /* Inline text link — accent-tinted, underline emerges on hover. Distinct
+     from .btn; used for "Create one", "← Servers", and similar navigation. */
+  .link {
+    @apply font-medium text-accent underline-offset-2 transition-colors
+           hover:text-accent-hover hover:underline
+           focus-visible:outline-none focus-visible:rounded-sm focus-visible:ring-2
+           focus-visible:ring-accent/50 focus-visible:ring-offset-2 focus-visible:ring-offset-bg;
+  }
+
+  /* Inputs */
+  .input {
+    @apply w-full rounded border border-border-strong bg-panel2 px-3 py-2.5 text-sm text-ink
+           placeholder:text-faint transition
+           focus:border-accent focus:outline-none focus:ring-[3px] focus:ring-accent/20;
+  }
+  .field-label {
+    @apply mb-1.5 mt-3 block text-[12.5px] font-medium text-muted;
+  }
+
+  /* Status */
+  .dot {
+    @apply inline-block h-2 w-2 flex-none rounded-full;
+  }
+  .pill {
+    @apply inline-flex items-center gap-2 rounded-full px-2.5 py-[3px] text-xs font-medium;
+  }
+
+  /* Misc */
+  .notice {
+    @apply rounded border border-border bg-panel2 px-3.5 py-3 text-[12.5px] leading-relaxed text-muted;
+  }
+  .notice-warn {
+    @apply notice border-warn/30 bg-warn/[0.12] text-[#f6c66a];
+  }
+  .notice-ok {
+    @apply notice border-ok/30 bg-ok/[0.1] text-ok;
+  }
+  .notice-danger {
+    @apply notice border-danger/30 bg-danger/[0.1] text-danger;
+  }
+  .badge {
+    @apply rounded-full border border-border-strong px-2.5 py-0.5 text-[11px] text-muted;
+  }
+  .code-block {
+    @apply mt-2 overflow-x-auto whitespace-pre-wrap break-words rounded border border-border
+           bg-[#0a0a0c] px-3.5 py-3 font-mono text-[12.5px] text-[#c9c9d0];
+  }
+
+  /* Landing display heading — Archivo standing in for infisical's Alliance,
+     at their heading treatment: weight 600, tracking -0.03em. */
+  .display {
+    font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+    @apply font-semibold tracking-[-0.03em];
+    line-height: 1.03;
+    text-wrap: balance;
+  }
+
+  /* Highlighter marker — lime block behind dark text, Infisical's signature
+     hero device. Sharp corners; box-decoration-clone keeps it intact on wrap. */
+  .mark {
+    @apply bg-accent px-[0.28em] py-[0.02em] text-accent-ink;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  /* Monospace blueprint label — the technical caption/crop-mark vocabulary. */
+  .mono-label {
+    @apply font-mono text-[11px] uppercase tracking-[0.14em] text-faint;
+  }
+
+  /* Skeleton placeholder — a resting block that sweeps a faint highlight.
+     Used while server/incident data loads, in place of bare "Loading…" text. */
+  .skeleton {
+    @apply relative overflow-hidden rounded bg-panel2;
+  }
+  .skeleton::after {
+    content: "";
+    @apply absolute inset-0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.04) 50%,
+      transparent 100%
+    );
+    transform: translateX(-100%);
+    animation: skeleton-sweep 1.4s ease-in-out infinite;
+  }
+  @keyframes skeleton-sweep {
+    100% {
+      transform: translateX(100%);
+    }
+  }
+}
+
+/* ── Landing motion ──────────────────────────────────────────────────────────
+   Hero uses an on-load stagger (plays on paint — safe in headless/SSR). Below
+   the fold, reveals are scroll-driven and gated behind @supports, so browsers
+   without scroll timelines keep every section fully visible — never blank. */
+@layer utilities {
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* On-load entrance; stagger via an inline --enter-delay on each element. */
+  .enter {
+    opacity: 0;
+    animation: rise-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--enter-delay, 0ms);
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal {
+        animation: rise-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation-timeline: view();
+        animation-range: entry 4% cover 20%;
+      }
+    }
+  }
+
+  /* Pulsing ring on the "live" status dot — reinforces active monitoring. */
+  @keyframes live-pulse {
+    0% {
+      box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.5);
+    }
+    70% {
+      box-shadow: 0 0 0 6px rgba(74, 222, 128, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(74, 222, 128, 0);
+    }
+  }
+  .live-dot {
+    animation: live-pulse 2.6s ease-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .enter {
+      opacity: 1;
+      animation: none;
+    }
+    .live-dot {
+      animation: none;
+    }
+  }
+}
+
+/* ── Background effects ───────────────────────────────────────────────────── */
+@layer utilities {
+  /* Faint technical grid; ink-based so it adapts to light/dark. */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgb(var(--ink) / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--ink) / 0.05) 1px, transparent 1px);
+    background-size: 52px 52px;
+    background-position: center top;
+  }
+  /* Radial fade from the top so a grid dissolves into the page. */
+  .mask-hero {
+    -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, #000 32%, transparent 72%);
+    mask-image: radial-gradient(120% 90% at 50% 0%, #000 32%, transparent 72%);
+  }
+  .mask-radial {
+    -webkit-mask-image: radial-gradient(60% 60% at 50% 50%, #000 40%, transparent 100%);
+    mask-image: radial-gradient(60% 60% at 50% 50%, #000 40%, transparent 100%);
+  }
+}
+
+/* ── Landing CTA hover ────────────────────────────────────────────────────────
+   Lift + soft shadow + a light sheen that sweeps across on hover. Unlayered on
+   purpose so it wins over the layered `.theme-light .btn` hover overrides. */
+.btn-cta {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+.btn-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px -10px rgba(9, 9, 11, 0.4);
+}
+.btn-cta:active {
+  transform: translateY(0);
+  transition-duration: 0.09s;
+}
+.btn-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 65%
+  );
+  transform: translateX(-135%);
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-cta:hover::after {
+  transform: translateX(135%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-cta {
+    transition: background-color 0.18s ease;
+  }
+  .btn-cta:hover {
+    transform: none;
+    box-shadow: none;
+  }
+  .btn-cta::after {
+    display: none;
+  }
+}
+
+/* `.btn-secondary/-ghost/-danger` use `@apply btn`, which copies the light-theme
+   primary-black override into every variant — flattening them all to black.
+   Reassert each variant's real surface here (unlayered → wins over the leak). */
+.theme-light .btn-secondary {
+  background-color: rgb(var(--panel2));
+  color: rgb(var(--ink));
+  border-color: rgb(var(--border-strong));
+}
+.theme-light .btn-secondary:hover {
+  background-color: rgb(var(--panel3));
+}
+.theme-light .btn-ghost {
+  background-color: transparent;
+  color: rgb(var(--muted));
+}
+.theme-light .btn-ghost:hover {
+  background-color: rgb(var(--panel2));
+  color: rgb(var(--ink));
+}
+.theme-light .btn-danger {
+  background-color: transparent;
+  color: #b42318;
+}
+.theme-light .btn-danger:hover {
+  background-color: rgba(180, 35, 24, 0.08);
+}
+.theme-light .btn-danger-solid {
+  background-color: #b42318;
+  color: #fff;
+}
+.theme-light .btn-danger-solid:hover {
+  background-color: #991b13;
+}
